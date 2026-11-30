@@ -1,6 +1,12 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  "entry": ["src/index.ts", "src/cli.ts", "src/vitest/index.ts", "src/vite/index.ts"],
+  "entry": [
+    "src/index.ts",
+    "src/cli.ts",
+    "src/storybook/types.ts",
+    "src/vitest/index.ts",
+    "src/vite/index.ts",
+  ],
   "project": ["src/**/*.ts", "tests/**/*.ts", "scripts/**/*.sh"],
   "ignore": ["dist/**"],
   "ignoreDependencies": [
@@ -8,6 +14,7 @@
     "@vitest/browser",
     "@vitest/browser-playwright",
     "glob",
+    "storybook",
     "vitest",
   ],
   "ignoreExportsUsedInFile": true,

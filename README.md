@@ -40,7 +40,7 @@ export default defineConfig({
 
 Each generated spec renders a Playwright test per story. At runtime, `parameters.creevey` (read from the running Storybook, merged across global / kind / story levels) drives capture and skip behavior — no Storybook addon required:
 
-Generated suites import `describe, test, expect, switchStory` from `@crvy/strybk` and nest one `describe` per title segment — `Components/Button` becomes `describe('Components') > describe('Button')` — so the Playwright HTML reporter shows a collapsible tree. Snapshot filenames are unaffected. Note that `--grep` patterns containing `/` no longer match (Playwright greps the space-joined title path); grep by a single segment instead, e.g. `--grep CommentLine`.
+Generated suites import `describe, test, expect, switchStory` from `@crvy/strybk` and nest one `describe` per title segment — `Components/Button` becomes `describe('Components') > describe('Button')` — so the Playwright HTML reporter shows a collapsible tree. Snapshot filenames are unaffected. Note that `--grep` patterns containing `/` no longer match (Playwright greps the space-joined title path); grep by a single segment instead, e.g. `--grep CommentLine`. See [Typed story parameters](#typed-story-parameters) for editor checking of these fields.
 
 - `captureElement: '<selector>'` — captures `page.locator('<selector>')`.
 - `captureElement: null` (or unset) — captures the viewport.
@@ -63,6 +63,45 @@ export const Default = {
 ```
 
 **Prerequisites for running specs:** `@playwright/test` (peer dependency) and browser binaries (`npx playwright install`). The `crvy-strybk generate` command itself needs neither — only a running Storybook to fetch `index.json`. To run the same specs under Vitest Browser Mode instead, see [Vitest Browser Mode](#vitest-browser-mode): `vitest` + `@vitest/browser-playwright` (optional peers) and a built Storybook.
+
+## Typed story parameters
+
+`parameters.creevey` is typed whenever the story and a `@crvy/strybk` import are typechecked in the same TypeScript program. The package root type entry loads a Storybook `Parameters` augmentation, so the generated spec that sits next to the story is already enough — no addon, story import, or tsconfig change required:
+
+```ts
+// stories/MyModal.stories.tsx
+export default {
+  title: "MyModal",
+  // Type 'number' is not assignable to type 'string | null'
+  parameters: { creevey: { captureElement: 123 } },
+};
+```
+
+The augmented shape is exported as `CreeveyStoryParams` from `@crvy/strybk` and from the types-only `@crvy/strybk/storybook` entry:
+
+```ts
+import type { CreeveyStoryParams } from "@crvy/strybk";
+
+const params: CreeveyStoryParams = { captureElement: "#storybook-root", delay: 250 };
+```
+
+**Fallback for split tsconfigs.** If stories are typechecked in a program that contains no `@crvy/strybk` import (for example, generated specs are excluded from the story tsconfig), add the types entry to that tsconfig:
+
+```json
+{
+  "compilerOptions": {
+    "types": ["@crvy/strybk/storybook"]
+  }
+}
+```
+
+or add a triple-slash reference at the top of a story file. This is only needed when the root import is absent.
+
+**Supported Storybook versions.** Typed story parameters require Storybook 8.6 or newer (verified against 8.6.19, 9.1.20, and 10.6.9). Older versions are outside the supported window; the declarations do not error on valid parameters. Without Storybook installed, the augmentation is inert.
+
+Only `creevey` is typed. Storybook's `Parameters` keeps its open index signature, so other parameter keys remain accepted.
+
+**Migrating hand-written augmentations.** If a project already declares its own `parameters.creevey` augmentation, remove it when upgrading: declaration merging can conflict when the hand-written shape differs from the exported `CreeveyStoryParams` (`captureElement`, `ignoreElements`, `skip`, `delay`).
 
 ## Vitest Browser Mode
 

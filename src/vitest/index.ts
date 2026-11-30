@@ -19,6 +19,7 @@ import { StrybkPageAdapter } from "./pageAdapter.js";
 import type { StrybkLocator, StrybkPage } from "./pageAdapter.js";
 
 export type { StrybkLocator, StrybkPage } from "./pageAdapter.js";
+export type { CreeveyStoryParams } from "../storybook/types.js";
 
 export interface StrybkFixtures {
   sharedPage: StrybkPage;

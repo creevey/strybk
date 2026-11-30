@@ -50,6 +50,10 @@
       "types": "./dist/src/playwright/index.d.ts",
       "default": "./dist/src/playwright/index.js"
     },
+    "./storybook": {
+      "types": "./dist/src/storybook/types.d.ts",
+      "default": "./dist/src/storybook/types.js"
+    },
     "./vite": {
       "types": "./dist/src/vite/index.d.ts",
       "default": "./dist/src/vite/index.js"
@@ -93,6 +97,7 @@
     "oxlint": "^1.56.0",
     "oxlint-tsgolint": "^0.22.1",
     "publint": "^0.3.18",
+    "storybook": "10.6.9",
     "typescript": "5.9.3",
     "vite": "^7.3.3",
     "vitest": "^4.1.11"
